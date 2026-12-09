@@ -1027,6 +1027,16 @@ function initUnifiedApplicationForm() {
 async function handleFormSubmission(e) {
     e.preventDefault();
 
+    // 결제 승인(success 페이지)은 로그인 토큰이 필요하므로 비로그인 결제를 시작 전에 차단
+    const loggedInUser = window.dhcFirebase?.getCurrentUser?.();
+    if (!loggedInUser) {
+        alert('결제는 로그인 후 진행할 수 있습니다.\n로그인 페이지로 이동합니다.');
+        isInternalNavigation = true; // '작성 중인 내용' 이탈 경고 생략
+        const back = window.location.pathname + window.location.search;
+        window.location.href = '/pages/auth/login.html?redirect=' + encodeURIComponent(back);
+        return;
+    }
+
     try {
         formHasData = false;
         isInternalNavigation = true;

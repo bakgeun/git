@@ -259,9 +259,23 @@ async function redirectUser(user) {
         console.log('관리자 대시보드로 이동:', '../admin/dashboard.html');
         window.location.href = '../admin/dashboard.html';
     } else {
-        console.log('홈페이지로 이동:', '../../index.html');
-        window.location.href = '../../index.html';
+        const redirectPath = getSafeRedirectPath();
+        if (redirectPath) {
+            window.location.href = redirectPath;
+        } else {
+            console.log('홈페이지로 이동:', '../../index.html');
+            window.location.href = '../../index.html';
+        }
     }
+}
+
+// ?redirect= 파라미터 — 같은 사이트 내부 경로(/로 시작, //·\ 불가)만 허용 (오픈 리다이렉트 방지)
+function getSafeRedirectPath() {
+    const redirect = new URLSearchParams(window.location.search).get('redirect');
+    if (!redirect || !redirect.startsWith('/') || redirect.startsWith('//') || redirect.includes('\\')) {
+        return null;
+    }
+    return redirect;
 }
 
 // 로딩 상태 설정
