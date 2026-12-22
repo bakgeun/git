@@ -707,6 +707,12 @@ if (storedDate !== certDate) {
 - **검증**: 함수 7개 로드·트리거 정의 확인, 업데이트 전후 함수 배포 설정(리전·시크릿·트리거) 동일 확인, `scripts/email-trigger-test.js` 통과
 - **남은 것(2단계, 별도 작업)**: `firebase-admin` 11 → 14(`protobufjs` critical 포함 대부분), `nodemailer` 8 → 11은 메이저 업그레이드라 결제·메일 기능 테스트 후 진행
 - **배포**: `firebase deploy --only functions`
+### 2026-12-22 — 로그인 후 이동 경로 오픈 리다이렉트 차단
+
+- **배경**: 12-14 정기 점검에서 발견. `login.js`의 `getSafeRedirectPath()`가 `?redirect=` 값을 문자열로만 검사("`/`로 시작, `//`로 시작 안 함, `\` 없음")해서, `/<탭>/evil.com`처럼 탭·줄바꿈을 끼워 넣으면 검사를 통과했음. 브라우저는 URL에서 탭·줄바꿈을 지우므로 실제로는 `//evil.com` → 외부 사이트로 이동. 진짜 센터 로그인 페이지를 거쳐 가짜 사이트로 보내는 피싱 링크에 쓰일 수 있었음(일반 회원만 해당)
+- **수정**: `redirect` 값을 `new URL()`로 브라우저와 같은 방식으로 해석한 뒤 출처(origin)가 이 사이트일 때만 `pathname + search + hash`로 이동
+- **검증**: `scripts/redirect-test.js`(10건) 수정 후 전부 통과, 수정 전 코드는 탭·줄바꿈·CR 3건 실패. 기존 호출부(`course-application.js`, `mypage.js`, `personal-info.js`)는 모두 `/`로 시작하는 내부 경로를 넘기므로 동작 변화 없음
+- **배포**: 호스팅만 (`firebase deploy --only hosting`)
 
 ### 2026-11-23 — 정기 보안 점검, 결제 확인 메일 악용 차단
 
