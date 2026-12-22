@@ -269,13 +269,23 @@ async function redirectUser(user) {
     }
 }
 
-// ?redirect= 파라미터 — 같은 사이트 내부 경로(/로 시작, //·\ 불가)만 허용 (오픈 리다이렉트 방지)
+// ?redirect= 파라미터 — 같은 사이트 내부 경로만 허용 (오픈 리다이렉트 방지)
+// 문자열 검사만 하면 "/<탭>/evil.com"처럼 브라우저가 탭·줄바꿈을 지워 "//evil.com"이 되는 경우를 못 막으므로
+// 브라우저와 같은 방식(URL)으로 해석한 뒤 출처(origin)가 이 사이트인지 확인한다.
 function getSafeRedirectPath() {
     const redirect = new URLSearchParams(window.location.search).get('redirect');
-    if (!redirect || !redirect.startsWith('/') || redirect.startsWith('//') || redirect.includes('\\')) {
+    if (!redirect || !redirect.startsWith('/')) {
         return null;
     }
-    return redirect;
+    try {
+        const url = new URL(redirect, window.location.origin);
+        if (url.origin !== window.location.origin) {
+            return null;
+        }
+        return url.pathname + url.search + url.hash;
+    } catch (e) {
+        return null;
+    }
 }
 
 // 로딩 상태 설정
