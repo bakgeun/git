@@ -699,6 +699,15 @@ if (storedDate !== certDate) {
 
 ## 변경 이력
 
+### 2026-12-22 — Cloud Functions 의존성 보안 업데이트 (1단계)
+
+- **배경**: 정기 점검에서 `functions/` 의존성 취약점 23건(critical 3, high 13, moderate 7)
+- **수정**: 메이저 버전 변경 없는 업데이트만 적용 — `npm audit fix`, `firebase-functions` 7.2.5 → 7.4.1(배포 시 나오던 구버전 경고 해소). 코드 변경 없음
+- **결과**: 23건 → 12건 (critical 1, high 7, moderate 4). `proxy-addr`·`websocket-driver`(critical), `body-parser`·`node-forge`·`qs` 등 해결
+- **검증**: 함수 7개 로드·트리거 정의 확인, 업데이트 전후 함수 배포 설정(리전·시크릿·트리거) 동일 확인, `scripts/email-trigger-test.js` 통과
+- **남은 것(2단계, 별도 작업)**: `firebase-admin` 11 → 14(`protobufjs` critical 포함 대부분), `nodemailer` 8 → 11은 메이저 업그레이드라 결제·메일 기능 테스트 후 진행
+- **배포**: `firebase deploy --only functions`
+
 ### 2026-11-23 — 정기 보안 점검, 결제 확인 메일 악용 차단
 
 #### 보안 — 결제 확인 메일(`sendPaymentConfirmEmail`) 악용 차단
