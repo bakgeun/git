@@ -726,11 +726,18 @@ async function loadRecentApplications() {
         const html = applications.map(app => {
             // 🔧 전역 유틸리티 사용
             const formattedDate = window.formatters.formatDate(app.createdAt, 'YYYY-MM-DD');
+            // 신청서 종류마다 저장 위치가 다름:
+            //  - 교육 신청(course-application.js·success.js): courseInfo.courseName, applicantInfo['applicant-name'], displayInfo
+            //  - 자격증 신청(cert-application.js): certificateName, holderNameKorean/holderName
+            const courseName = app.course || app.courseName || app.displayInfo?.courseName ||
+                app.courseInfo?.courseName || app.certificateName || '과정 없음';
+            const applicantName = app.applicant || app.applicantName || app.displayInfo?.applicantName ||
+                app.applicantInfo?.['applicant-name'] || app.holderNameKorean || app.holderName || '신청자 없음';
             
             return `
                 <tr class="border-b hover:bg-gray-50">
-                    <td class="py-2">${escapeHtml(app.course || app.courseName || '과정 없음')}</td>
-                    <td class="py-2">${escapeHtml(app.applicant || app.applicantName || '신청자 없음')}</td>
+                    <td class="py-2">${escapeHtml(courseName)}</td>
+                    <td class="py-2">${escapeHtml(applicantName)}</td>
                     <td class="py-2">${escapeHtml(formattedDate)}</td>
                 </tr>
             `;
