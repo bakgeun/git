@@ -699,6 +699,14 @@ if (storedDate !== certDate) {
 
 ## 변경 이력
 
+### 2026-12-22 — Cloud Functions 의존성 보안 업데이트 (1단계)
+
+- **배경**: 정기 점검에서 `functions/` 의존성 취약점 23건(critical 3, high 13, moderate 7)
+- **수정**: 메이저 버전 변경 없는 업데이트만 적용 — `npm audit fix`, `firebase-functions` 7.2.5 → 7.4.1(배포 시 나오던 구버전 경고 해소). 코드 변경 없음
+- **결과**: 23건 → 12건 (critical 1, high 7, moderate 4). `proxy-addr`·`websocket-driver`(critical), `body-parser`·`node-forge`·`qs` 등 해결
+- **검증**: 함수 7개 로드·트리거 정의 확인, 업데이트 전후 함수 배포 설정(리전·시크릿·트리거) 동일 확인, `scripts/email-trigger-test.js` 통과
+- **남은 것(2단계, 별도 작업)**: `firebase-admin` 11 → 14(`protobufjs` critical 포함 대부분), `nodemailer` 8 → 11은 메이저 업그레이드라 결제·메일 기능 테스트 후 진행
+- **배포**: `firebase deploy --only functions`
 ### 2026-12-22 — 로그인 후 이동 경로 오픈 리다이렉트 차단
 
 - **배경**: 12-14 정기 점검에서 발견. `login.js`의 `getSafeRedirectPath()`가 `?redirect=` 값을 문자열로만 검사("`/`로 시작, `//`로 시작 안 함, `\` 없음")해서, `/<탭>/evil.com`처럼 탭·줄바꿈을 끼워 넣으면 검사를 통과했음. 브라우저는 URL에서 탭·줄바꿈을 지우므로 실제로는 `//evil.com` → 외부 사이트로 이동. 진짜 센터 로그인 페이지를 거쳐 가짜 사이트로 보내는 피싱 링크에 쓰일 수 있었음(일반 회원만 해당)
